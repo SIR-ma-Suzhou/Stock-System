@@ -1,0 +1,29 @@
+# ===== 第三方参考仓库（不纳入本项目 Git 库，规则见 CLAUDE.md） =====
+Reference-Items/
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+
+# ===== Node =====
+node_modules/
+
+# ===== 环境 / 密钥 =====
+.env
+.env.*
+!.env.example
+
+# ===== IDE / OS =====
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
