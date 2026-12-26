@@ -14,6 +14,8 @@ from stocksystem.config import get_config
 from stocksystem.logging import get_logger, setup_logging
 from stocksystem.data.sync import sync_daily
 from stocksystem.data.store import DuckDBStore
+from stocksystem.indicators import compute_all
+from stocksystem.screening.strategies import STRATEGIES, screen as run_screen
 
 app = typer.Typer(help="Stock-System 个人同花顺炒股辅助系统")
 log = get_logger("stocksystem.cli")
@@ -78,6 +80,51 @@ def query(
         typer.echo(f"no data for {thscode} (run sync first)")
         return
     typer.echo(df.tail(tail).to_string(index=False))
+    store.close()
+
+
+@app.command()
+def indicators(
+    thscode: str = typer.Argument(..., help="标的代码，如 600519.SH"),
+    tail: int = typer.Option(10, "--tail", help="显示最近行数"),
+) -> None:
+    """计算并展示技术指标（需先 sync）。"""
+    cfg = get_config()
+    store = DuckDBStore(cfg.db_path)
+    store.ensure_schema()
+    df = store.get_daily(thscode, adjust="qfq")
+    if df.empty:
+        typer.echo(f"no data for {thscode} (run sync first)")
+        return
+    ind = compute_all(df)
+    cols = [
+        "date", "close", "ma5", "ma20", "ma60",
+        "macd_dif", "macd_dea", "kdj_k", "kdj_d", "kdj_j",
+        "rsi6", "rsi24", "atr14", "boll_upper", "boll_lower",
+    ]
+    typer.echo(ind[cols].tail(tail).round(3).to_string(index=False))
+    store.close()
+
+
+@app.command()
+def screen(
+    thscode: str = typer.Argument(..., help="标的代码，如 600519.SH"),
+    strategy: str = typer.Option(None, "--strategy", help="仅跑指定策略 key"),
+) -> None:
+    """运行选股策略（需先 sync）。"""
+    cfg = get_config()
+    store = DuckDBStore(cfg.db_path)
+    store.ensure_schema()
+    df = store.get_daily(thscode, adjust="qfq")
+    if df.empty:
+        typer.echo(f"no data for {thscode} (run sync first)")
+        return
+    ind = compute_all(df)
+    results = run_screen(ind, name=strategy)
+    typer.echo(f"{thscode} strategy results:")
+    for key, hit in results.items():
+        cn = STRATEGIES[key][0]
+        typer.echo(f"  {cn:12s} ({key}) : {'HIT' if hit else '-'}")
     store.close()
 
 
