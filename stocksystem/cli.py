@@ -15,6 +15,7 @@ from stocksystem.logging import get_logger, setup_logging
 from stocksystem.data.sync import sync_daily
 from stocksystem.data.store import DuckDBStore
 from stocksystem.indicators import compute_all
+from stocksystem.quant import ma_cross_signal, run_backtest
 from stocksystem.screening.strategies import STRATEGIES, screen as run_screen
 
 app = typer.Typer(help="Stock-System 个人同花顺炒股辅助系统")
@@ -125,6 +126,32 @@ def screen(
     for key, hit in results.items():
         cn = STRATEGIES[key][0]
         typer.echo(f"  {cn:12s} ({key}) : {'HIT' if hit else '-'}")
+    store.close()
+
+
+@app.command()
+def backtest(
+    thscode: str = typer.Argument(..., help="标的代码，如 600519.SH"),
+    fast: int = typer.Option(5, "--fast", help="快均线周期"),
+    slow: int = typer.Option(20, "--slow", help="慢均线周期"),
+) -> None:
+    """运行双均线策略回测（需先 sync）。"""
+    cfg = get_config()
+    store = DuckDBStore(cfg.db_path)
+    store.ensure_schema()
+    df = store.get_daily(thscode, adjust="qfq")
+    if df.empty:
+        typer.echo(f"no data for {thscode} (run sync first)")
+        return
+    signal = ma_cross_signal(df, fast, slow)
+    result = run_backtest(df, signal)
+    typer.echo(f"{thscode} MA{fast}/MA{slow} backtest:")
+    for k, v in result.metrics.items():
+        if isinstance(v, float):
+            typer.echo(f"  {k:24s}: {v:.4f}")
+        else:
+            typer.echo(f"  {k:24s}: {v}")
+    typer.echo(f"  total trades           : {len(result.trades)}")
     store.close()
 
 
