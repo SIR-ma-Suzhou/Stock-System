@@ -1,6 +1,7 @@
-# 第三方参考仓库清单（制表符分隔：URL<TAB>本地目录名）
-https://github.com/ZhuLinsen/daily_stock_analysis.git	daily_stock_analysis-main
-https://github.com/Hithink-Tech-Org/Financial-API.git	Financial-API-main
-https://github.com/bbfamily/abu.git	abu-master
-https://github.com/shidenggui/easytrader.git	easytrader-master
-https://github.com/myhhub/stock.git	stock-master
+# 第三方参考仓库清单（制表符分隔：URL<TAB>本地目录名<TAB>分支）
+# 注意：easytrader 默认分支 rm 已被作者清空代码，实际代码在 master 分支，故显式指定 master
+https://github.com/ZhuLinsen/daily_stock_analysis.git	daily_stock_analysis-main	main
+https://github.com/Hithink-Tech-Org/Financial-API.git	Financial-API-main	main
+https://github.com/bbfamily/abu.git	abu-master	master
+https://github.com/shidenggui/easytrader.git	easytrader-master	master
+https://github.com/myhhub/stock.git	stock-master	master

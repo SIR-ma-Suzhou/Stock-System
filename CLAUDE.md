@@ -33,4 +33,5 @@
   ```
 
 - 脚本对每个仓库：已有 `.git` → `git fetch` + `reset --hard origin/<branch>`（精确覆盖上游）；否则 → 浅克隆 `--depth 1`。
-- 仓库清单与目录映射维护在 `scripts/reference-repos.list`（制表符分隔：`URL<TAB>目录名`）。
+- 仓库清单与目录映射维护在 `scripts/reference-repos.list`（制表符分隔：`URL<TAB>目录名<TAB>分支`）。
+- **特殊说明**：`easytrader` 默认分支 `rm` 已被作者清空代码，实际代码在 `master` 分支，清单中已显式指定 `master`。
