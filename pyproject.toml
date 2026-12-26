@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stocksystem"
+version = "0.1.0"
+description = "个人同花顺炒股辅助系统 - 辅助决策与量化预测"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+    "duckdb>=1.1,<2",
+    "pandas>=2.2",
+    "numpy>=1.26",
+    "requests>=2.31",
+    "python-dotenv>=1.0",
+    "typer>=0.12",
+    "rich>=13",
+]
+
+[project.optional-dependencies]
+# 免费数据源兜底（akshare 依赖较重，可单独安装）
+data = [
+    "akshare>=1.14",
+]
+# LLM 预测层（后续启用）
+llm = [
+    "httpx[socks]>=0.27",
+]
+# 测试
+test = [
+    "pytest>=8",
+]
+
+[project.scripts]
+stocksystem = "stocksystem.cli:app"
+
+[tool.setuptools.packages.find]
+include = ["stocksystem*"]

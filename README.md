@@ -21,3 +21,27 @@ bash scripts/sync-reference.sh
 ```
 
 详细规则见 [CLAUDE.md](CLAUDE.md)。
+
+## 快速开始（本项目代码）
+
+```bash
+# 安装（含核心依赖）
+pip install -e .
+
+# 复制配置并填写 API Key（可选，无 Key 走免费源兜底）
+cp .env.example .env
+
+# 查看状态
+stocksystem status
+
+# 同步日线（同花顺主源 → 免费源兜底）
+stocksystem sync --thscodes 600519.SH,000001.SZ
+
+# 查询前复权日线
+stocksystem query 600519.SH --adjust qfq
+
+# 运行测试
+pip install ".[test]" && pytest tests/
+```
+
+架构设计见 [docs/architecture.md](docs/architecture.md)。

@@ -1,6 +1,11 @@
 # ===== 第三方参考仓库（不纳入本项目 Git 库，规则见 CLAUDE.md） =====
 Reference-Items/
 
+# ===== 本地数据（DuckDB / 缓存，不入库） =====
+data/
+*.duckdb
+*.duckdb.wal
+
 # ===== Python =====
 __pycache__/
 *.py[cod]
