@@ -7,6 +7,9 @@
 """
 from __future__ import annotations
 
+import json
+import os
+
 import typer
 
 from stocksystem import __version__
@@ -15,6 +18,7 @@ from stocksystem.logging import get_logger, setup_logging
 from stocksystem.data.sync import sync_daily
 from stocksystem.data.store import DuckDBStore
 from stocksystem.indicators import compute_all
+from stocksystem.predict import LLMClient, analyze as run_analyze, build_context
 from stocksystem.quant import ma_cross_signal, run_backtest
 from stocksystem.screening.strategies import STRATEGIES, screen as run_screen
 
@@ -103,7 +107,11 @@ def indicators(
         "macd_dif", "macd_dea", "kdj_k", "kdj_d", "kdj_j",
         "rsi6", "rsi24", "atr14", "boll_upper", "boll_lower",
     ]
-    typer.echo(ind[cols].tail(tail).round(3).to_string(index=False))
+    out = ind[cols].tail(tail)
+    for c in out.columns:
+        if out[c].dtype.kind in "fi":  # 仅数值列 round，避免 datetime 列告警
+            out[c] = out[c].round(3)
+    typer.echo(out.to_string(index=False))
     store.close()
 
 
@@ -152,6 +160,27 @@ def backtest(
         else:
             typer.echo(f"  {k:24s}: {v}")
     typer.echo(f"  total trades           : {len(result.trades)}")
+    store.close()
+
+
+@app.command()
+def analyze(thscode: str = typer.Argument(..., help="标的代码，如 600519.SH")):
+    """AI 综合研判（决策仪表盘，需配置 LLM API Key）。"""
+    cfg = get_config()
+    store = DuckDBStore(cfg.db_path)
+    store.ensure_schema()
+    df = store.get_daily(thscode, adjust="qfq")
+    if df.empty:
+        typer.echo(f"no data for {thscode} (run sync first)")
+        return
+    ctx = build_context(df)
+    if not (cfg.deepseek_api_key or os.getenv("LLM_API_KEY")):
+        typer.echo("no LLM API key configured; technical context only:")
+        typer.echo(json.dumps(ctx, ensure_ascii=False, indent=2))
+        return
+    llm = LLMClient()
+    dashboard = run_analyze(df, llm.chat)
+    typer.echo(json.dumps(dashboard, ensure_ascii=False, indent=2))
     store.close()
 
 
