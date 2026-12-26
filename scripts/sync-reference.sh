@@ -13,7 +13,7 @@ mkdir -p "$DEST"
 
 while IFS=$'\t' read -r url dir; do
   # 跳过空行与注释行
-  case "$url" in ""|#*) continue ;; esac
+  [[ -z "$url" || "$url" == \#* ]] && continue
   [ -n "$dir" ] || { echo "清单行格式错误（缺少目录名）: $url"; exit 1; }
 
   target="$DEST/$dir"
